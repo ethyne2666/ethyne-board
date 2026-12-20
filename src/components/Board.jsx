@@ -24,12 +24,13 @@ async function resolveLibrary() {
   return { items: [...saved, ...added], changed: true };
 }
 
-export function Board({ tabId, onApi, onGridChange }) {
+export function Board({ tabId, onApi, onGridChange, onTextSelection }) {
   const [initialData, setInitialData] = useState(null);
   const latestScene = useRef(null);
   const saveTimer = useRef(null);
   const libraryReady = useRef(false);
   const lastGrid = useRef(null);
+  const lastTextSel = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -72,8 +73,19 @@ export function Board({ tabId, onApi, onGridChange }) {
         lastGrid.current = appState.gridModeEnabled;
         onGridChange(appState.gridModeEnabled);
       }
+
+      // true only when a text element is selected and NOT being typed into
+      const textSelected =
+        !appState.editingTextElement &&
+        elements.some(
+          (el) => !el.isDeleted && el.type === "text" && appState.selectedElementIds[el.id]
+        );
+      if (textSelected !== lastTextSel.current) {
+        lastTextSel.current = textSelected;
+        onTextSelection?.(textSelected);
+      }
     },
-    [tabId, onGridChange]
+    [tabId, onGridChange, onTextSelection]
   );
 
   const handleApi = useCallback(
