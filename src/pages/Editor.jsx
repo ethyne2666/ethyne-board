@@ -63,6 +63,11 @@ export default function Editor() {
     apiRef.current?.updateScene({ appState: { gridModeEnabled: !gridOn } });
   }, [gridOn]);
 
+  const openLibrary = useCallback(() => {
+    setMenuOpen(false);
+    apiRef.current?.toggleSidebar({ name: "default", tab: "library" });
+  }, []);
+
   if (!ready) return null;
 
   return (
@@ -90,6 +95,9 @@ export default function Editor() {
             <div className="absolute right-0 top-full z-50 mt-1 flex w-64 flex-col gap-2 rounded-lg border border-gray-200 bg-white p-3 shadow-lg">
               <ToolbarButton onClick={openIcons} title="Search and insert icons (press /)">
                 Icons <kbd className="ml-1 text-gray-400">/</kbd>
+              </ToolbarButton>
+              <ToolbarButton onClick={openLibrary} title="Open the shapes library">
+                Library
               </ToolbarButton>
               <ToolbarButton active={gridOn} onClick={toggleGrid} title="Toggle canvas grid">
                 Grid
