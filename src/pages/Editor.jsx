@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Board } from "@/components/Board";
 import { ExportMenu } from "@/components/ExportMenu";
 import { IconPicker } from "@/components/IconPicker";
@@ -16,12 +16,28 @@ export default function Editor() {
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const [iconsOpen, setIconsOpen] = useState(false);
   const [gridOn, setGridOn] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showProps, setShowProps] = useState(false); // side properties panel, off by default
   const apiRef = useRef(null);
+  const menuRef = useRef(null);
 
-  const openIcons = useCallback(() => setIconsOpen(true), []);
+  const openIcons = useCallback(() => {
+    setMenuOpen(false);
+    setIconsOpen(true);
+  }, []);
   const closeIcons = useCallback(() => setIconsOpen(false), []);
 
   useShortcuts(apiRef, { enabled: !iconsOpen, onOpenIcons: openIcons });
+
+  // close the menu when clicking outside it
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [menuOpen]);
 
   const handleApi = useCallback((api) => {
     apiRef.current = api;
@@ -48,7 +64,7 @@ export default function Editor() {
   if (!ready) return null;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className={`flex h-full flex-col ${showProps ? "" : "hide-props"}`}>
       <header className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-100 px-2 py-1.5">
         <TabBar
           tabs={tabs}
@@ -58,18 +74,34 @@ export default function Editor() {
           onClose={closeTab}
           onRename={renameTab}
         />
-        <div className="flex items-center gap-2">
-          <ToolbarButton onClick={openIcons} title="Search and insert icons (press /)">
-            Icons <kbd className="ml-1 text-gray-400">/</kbd>
+
+        <div ref={menuRef} className="relative shrink-0">
+          <ToolbarButton active={menuOpen} onClick={() => setMenuOpen((v) => !v)} title="Menu">
+            ☰ Menu
           </ToolbarButton>
-          <ToolbarButton active={gridOn} onClick={toggleGrid} title="Toggle canvas grid">
-            Grid
-          </ToolbarButton>
-          <ToolbarButton onClick={toggleFullscreen} title="Toggle full screen">
-            {isFullscreen ? "Exit full screen" : "Full screen"}
-          </ToolbarButton>
-          <ShortcutsHelp />
-          <ExportMenu onExport={handleExport} />
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full z-50 mt-1 flex w-64 flex-col gap-2 rounded-lg border border-gray-200 bg-white p-3 shadow-lg">
+              <ToolbarButton onClick={openIcons} title="Search and insert icons (press /)">
+                Icons <kbd className="ml-1 text-gray-400">/</kbd>
+              </ToolbarButton>
+              <ToolbarButton active={gridOn} onClick={toggleGrid} title="Toggle canvas grid">
+                Grid
+              </ToolbarButton>
+              <ToolbarButton
+                active={showProps}
+                onClick={() => setShowProps((v) => !v)}
+                title="Show / hide the properties side panel"
+              >
+                Properties panel
+              </ToolbarButton>
+              <ToolbarButton onClick={toggleFullscreen} title="Toggle full screen">
+                {isFullscreen ? "Exit full screen" : "Full screen"}
+              </ToolbarButton>
+              <ShortcutsHelp />
+              <ExportMenu onExport={handleExport} />
+            </div>
+          )}
         </div>
       </header>
       <main className="min-h-0 flex-1">
