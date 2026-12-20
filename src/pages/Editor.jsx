@@ -18,6 +18,8 @@ export default function Editor() {
   const [gridOn, setGridOn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showProps, setShowProps] = useState(false); // side properties panel, off by default
+  const [textSelected, setTextSelected] = useState(false);
+  const [showToolbar, setShowToolbar] = useState(false); // top drawing toolbar, off by default
   const apiRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -64,7 +66,11 @@ export default function Editor() {
   if (!ready) return null;
 
   return (
-    <div className={`flex h-full flex-col ${showProps ? "" : "hide-props"}`}>
+    <div
+      className={`flex h-full flex-col ${showProps || textSelected ? "" : "hide-props"} ${
+        showToolbar ? "" : "hide-toolbar"
+      }`}
+    >
       <header className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-100 px-2 py-1.5">
         <TabBar
           tabs={tabs}
@@ -89,6 +95,13 @@ export default function Editor() {
                 Grid
               </ToolbarButton>
               <ToolbarButton
+                active={showToolbar}
+                onClick={() => setShowToolbar((v) => !v)}
+                title="Show / hide the drawing toolbar"
+              >
+                Drawing toolbar
+              </ToolbarButton>
+              <ToolbarButton
                 active={showProps}
                 onClick={() => setShowProps((v) => !v)}
                 title="Show / hide the properties side panel"
@@ -105,7 +118,13 @@ export default function Editor() {
         </div>
       </header>
       <main className="min-h-0 flex-1">
-        <Board key={activeId} tabId={activeId} onApi={handleApi} onGridChange={setGridOn} />
+        <Board
+          key={activeId}
+          tabId={activeId}
+          onApi={handleApi}
+          onGridChange={setGridOn}
+          onTextSelection={setTextSelected}
+        />
       </main>
       <IconPicker open={iconsOpen} onClose={closeIcons} onPick={handlePick} />
     </div>
