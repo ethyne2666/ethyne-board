@@ -7,7 +7,13 @@ body,
   margin: 0;
 }
 
-/* Hide Excalidraw's left properties panel (stroke / font / opacity...) unless turned on */
+/* Hide the left properties panel (color / font / size...) unless needed */
 .hide-props .excalidraw .App-menu__left {
+  display: none !important;
+}
+
+/* Hide the top drawing toolbar (hand, select, shapes, 1-9, 0) and its hint text.
+   Tool shortcuts (1-9, 0, V, R, etc.) still work. */
+.hide-toolbar .excalidraw .shapes-section {
   display: none !important;
 }
