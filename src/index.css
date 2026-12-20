@@ -17,3 +17,8 @@ body,
 .hide-toolbar .excalidraw .shapes-section {
   display: none !important;
 }
+
+/* Hide the floating Library button (it's now inside the Menu) */
+.excalidraw .layer-ui__wrapper__top-right {
+  display: none !important;
+}
