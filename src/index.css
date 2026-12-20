@@ -6,3 +6,8 @@ body,
   height: 100%;
   margin: 0;
 }
+
+/* Hide Excalidraw's left properties panel (stroke / font / opacity...) unless turned on */
+.hide-props .excalidraw .App-menu__left {
+  display: none !important;
+}
